@@ -1,0 +1,30 @@
+name: Build Android APK
+
+on:
+  # Запускать сборку при каждом push
+  push:
+    branches: [ main, master ]
+  # Позволяет запускать сборку вручную
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest  # Используем сервер Linux для сборки
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build with Buildozer
+        # Используем готовый экшен Buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
+        with:
+          command: buildozer android debug
+          buildozer_version: stable
+
+      - name: Upload APK Artifact
+        # Загружаем сгенерированный APK-файл для скачивания
+        uses: actions/upload-artifact@v4
+        with:
+          name: click-counter-apk
+          path: bin/*.apk
