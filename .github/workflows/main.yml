@@ -1,7 +1,7 @@
-name: Build Android APK
+name: Build Android APK (Kivy)
 
 on:
-  # Запускать сборку при каждом push
+  # Запускать сборку при каждом push в ветки main или master
   push:
     branches: [ main, master ]
   # Позволяет запускать сборку вручную
@@ -9,21 +9,24 @@ on:
 
 jobs:
   build-android:
-    runs-on: ubuntu-latest  # Используем сервер Linux для сборки
+    runs-on: ubuntu-latest  # Используем последнюю версию Linux для сборки
 
     steps:
       - name: Checkout Repository
+        # Шаг для получения вашего кода из репозитория
         uses: actions/checkout@v4
 
       - name: Build with Buildozer
-        # Используем готовый экшен Buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
+        # Используем более стабильный экшен для Buildozer
+        uses: digreatbrian/buildozer-action@v2
         with:
-          command: buildozer android debug
-          buildozer_version: stable
+          # Версия Python, которая хорошо себя зарекомендовала с Buildozer
+          python-version: 3.8
+          # Команда для сборки
+          buildozer-cmd: buildozer -v android debug 
 
       - name: Upload APK Artifact
-        # Загружаем сгенерированный APK-файл для скачивания
+        # Шаг для сохранения сгенерированного APK-файла в артефакты
         uses: actions/upload-artifact@v4
         with:
           name: click-counter-apk
